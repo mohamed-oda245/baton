@@ -9,6 +9,12 @@ just its status.
 
 Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls, no data leaves Atlassian.
 
+**Watch the 2-minute demo:** https://www.youtube.com/watch?v=MT-6wNcbCIQ
+
+**Install on your Jira site:** `forge install --site your-site.atlassian.net --product Jira` (Forge app, source in this repo. Codegeist submission and setup notes: https://devpost.com/software/baton-1yuefs)
+
+**Tests:** 17 unit tests over the classification, delta and brief logic, run with `npm test`
+
 ![The Baton handover brief on a live clinic project](docs/screenshots/brief-english.png)
 
 The same brief on a software team's release board - no clinic, no configuration, same app:
