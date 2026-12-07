@@ -11,6 +11,10 @@ Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls,
 
 ![The Baton handover brief on a live clinic project](docs/screenshots/brief-english.png)
 
+The same brief on a software team's release board - no clinic, no configuration, same app:
+
+![The Baton handover brief on a software release board](docs/screenshots/brief-release-board.png)
+
 The same brief in Arabic, right to left:
 
 ![The Baton handover brief in Arabic](docs/screenshots/brief-arabic.png)
