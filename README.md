@@ -13,7 +13,7 @@ Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls,
 
 **Install on your Jira site:** `forge install --site your-site.atlassian.net --product Jira` (Forge app, source in this repo. Codegeist submission and setup notes: https://devpost.com/software/baton-1yuefs)
 
-**Tests:** 17 unit tests over the classification, delta and brief logic, run with `npm test`
+**Tests:** 20 unit tests over the classification, delta and brief logic, run with `npm test`
 
 ![The Baton handover brief on a live clinic project](docs/screenshots/brief-english.png)
 
@@ -73,7 +73,7 @@ progress. Waiting statuses and labels are configurable per project.
 ```bash
 npm install                      # backend deps
 cd static/ui && npm install      # frontend deps
-npm test                         # 17 unit tests over the classification, delta and brief logic
+npm test                         # 20 unit tests over the classification, delta and brief logic
 cd static/ui && npm run build     # builds both Custom UI entry points into static/ui/build
 forge deploy -e development
 forge install --site your-site.atlassian.net --product Jira
