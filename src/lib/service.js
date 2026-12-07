@@ -49,7 +49,13 @@ export async function buildBriefFor({ projectKey, shiftHours, persist = true }) 
 
   let history;
   if (persist) {
-    await store.setSnapshot(key, snapshotOf(records, nowIso));
+    // React StrictMode runs the first build twice; without this guard the second
+    // run snapshots the same data and every delta reads zero. Keep the older
+    // snapshot when the last one is only seconds old, so a rebuild still shows
+    // what changed since the previous handover.
+    const previousAt = previous && previous.at ? Date.parse(previous.at) : 0;
+    const snapshotIsFresh = previousAt && Date.now() - previousAt < 60000;
+    if (!snapshotIsFresh) await store.setSnapshot(key, snapshotOf(records, nowIso));
     history = await store.pushHistory(key, {
       at: nowIso,
       shiftHours: hours,

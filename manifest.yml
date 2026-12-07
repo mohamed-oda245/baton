@@ -15,7 +15,7 @@ modules:
       resolver:
         function: resolver
       title: Baton context
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: https://raw.githubusercontent.com/mohamed-oda245/baton/main/docs/icon.svg
       viewportSize: medium
   rovo:mcp:
     - key: baton-mcp
