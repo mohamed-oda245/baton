@@ -1,0 +1,76 @@
+# Baton
+
+Shift handover briefs for Jira, in English and Arabic.
+
+Baton turns a Jira project into the handover a shift-based team actually needs: what needs action now,
+what is waiting on someone else, what is at risk, and what changed since the last handover. Notes written
+at the end of a shift are attached to the issue, so the next person sees the reason behind the ticket, not
+just its status.
+
+Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls, no data leaves Atlassian.
+
+## What it does
+
+- **Builds a handover brief** for any Jira project over a shift window (8h, 12h, 24h).
+- **Sorts open work into four buckets** with a transparent score: at risk, needs action now, waiting on
+  someone, in progress. Every issue carries the reasons it landed where it did.
+- **Shows the delta** since the previous handover: new work, status changes, reassignments, and what closed.
+- **Records handover notes** on an issue, in Forge storage, with an option to also post them as a Jira comment.
+- **Renders right-to-left Arabic** across the whole interface, and generates the brief text in Arabic too.
+- **Exposes the same logic to AI** through a Rovo MCP server (`rovo:mcp`) and a Rovo agent (`rovo:agent`),
+  so "what changed since the last shift?" is answerable inside Jira.
+
+## Modules
+
+| Module | Purpose |
+| --- | --- |
+| `jira:globalPage` | The handover workspace (Apps > Baton) |
+| `jira:issuePanel` | Per-issue handover context and notes |
+| `rovo:mcp` | `get brief`, `add note`, `list notes` as MCP tools |
+| `rovo:agent` | "Baton handover assistant" agent that calls those tools |
+| `action` | The three actions the MCP server and agent invoke |
+
+## How the buckets are decided
+
+Every open issue is scored, then placed in exactly one bucket. The reasons are returned to the UI, so nobody
+has to trust a black box.
+
+| Signal | Score |
+| --- | --- |
+| Past its due date | +50 |
+| High or highest priority and no update for `staleHours` (default 48h) | +40 |
+| No assignee | +25 |
+| High or highest priority | +20 |
+| Due today | +15 |
+| Status or label says waiting | +10 |
+| No update for `staleHours` | +10 |
+
+`>= 50` is at risk, `>= 20` needs action now, anything waiting goes to waiting on someone, and the rest is in
+progress. Waiting statuses and labels are configurable per project.
+
+## Development
+
+```bash
+npm install                      # backend deps
+cd static/ui && npm install      # frontend deps
+npm test                         # 17 unit tests over the classification, delta and brief logic
+cd static/ui && npm run build     # builds both Custom UI entry points into static/ui/build
+forge deploy -e development
+forge install --site your-site.atlassian.net --product Jira
+```
+
+## Permissions
+
+- `read:jira-work` - read projects, issues and search
+- `write:jira-work` - post a handover note as an issue comment, when the user asks for it
+- `read:jira-user` - show assignee names
+- `storage:app` - store handover notes and the previous handover snapshot per project
+
+## Privacy
+
+All data stays in the Jira site and in Forge storage scoped to the installation. Baton makes no calls to
+any service outside Atlassian, and calls no LLM APIs.
+
+## Licence
+
+MIT

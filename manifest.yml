@@ -1,0 +1,134 @@
+modules:
+  jira:globalPage:
+    - key: baton-handover-page
+      resource: ui/main
+      resolver:
+        function: resolver
+      title: Baton
+      layout: blank
+      pages:
+        - title: Handover
+          route: handover
+  jira:issuePanel:
+    - key: baton-issue-context
+      resource: ui/panel
+      resolver:
+        function: resolver
+      title: Baton context
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      viewportSize: medium
+  rovo:mcp:
+    - key: baton-mcp
+      name: Baton handover
+      tools:
+        - baton-get-brief
+        - baton-add-note
+        - baton-list-notes
+  action:
+    - key: baton-get-brief
+      name: Get shift handover brief
+      function: briefAction
+      actionVerb: GET
+      description: >
+        Build the shift handover brief for a Jira project: what needs action now,
+        what is waiting on someone, what is at risk, and what changed since the
+        previous handover.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example CLIN.
+        shiftHours:
+          title: Shift length in hours
+          type: number
+          required: false
+          description: Length of the shift being handed over. Defaults to the project setting.
+    - key: baton-add-note
+      name: Add handover note
+      function: addNoteAction
+      actionVerb: CREATE
+      description: >
+        Add a handover note to a Jira issue so the next shift sees the context
+        behind the ticket.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example CLIN-123.
+        note:
+          title: Note
+          type: string
+          required: true
+          description: The handover note text.
+    - key: baton-list-notes
+      name: List handover notes
+      function: listNotesAction
+      actionVerb: GET
+      description: List the handover notes recorded on a Jira issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example CLIN-123.
+  rovo:agent:
+    - key: baton-agent
+      name: Baton handover assistant
+      description: Answers questions about what changed since the last shift and what needs attention now.
+      prompt: |
+        You are the Baton handover assistant for a shift-based support team.
+        Your job is to help a person taking over a shift understand where work stands.
+        Use the baton-get-brief tool to read the current handover brief for a project before answering
+        questions about workload, risk, or what changed since the previous shift.
+        Use baton-list-notes and baton-add-note to read or record the context behind an issue.
+        Never invent ticket keys, assignees, or numbers: report only what the tools return.
+        If a project key is missing, ask for it. Keep answers short and concrete, and group them as
+        needs action now, waiting on someone, at risk, and changed since the last shift.
+      conversationStarters:
+        - What needs action on my shift right now?
+        - What changed since the last handover?
+        - What is waiting on a customer?
+      actions:
+        - baton-get-brief
+        - baton-list-notes
+        - baton-add-note
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: briefAction
+      handler: actions.getBrief
+    - key: addNoteAction
+      handler: actions.addNote
+    - key: listNotesAction
+      handler: actions.listNotes
+resources:
+  - key: ui
+    path: static/ui/build
+    entry:
+      main: index.html
+      panel: panel.html
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+  rovo:
+    tag: baton
+    description: Shift handover briefs that carry context across shifts
+    keywords:
+      - handover
+      - shift
+      - context
+      - brief
+  id: ari:cloud:ecosystem::app/fe87177d-0266-42ab-b347-1bf2b8766d8a

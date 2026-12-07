@@ -1,0 +1,16 @@
+{
+  "name": "baton",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Baton - shift handover briefs for Jira",
+  "scripts": {
+    "test": "node --test tests/",
+    "build:ui": "cd static/ui && npm run build"
+  },
+  "dependencies": {
+    "@forge/api": "^6.0.0",
+    "@forge/kvs": "^2.0.0",
+    "@forge/resolver": "^1.7.0"
+  }
+}
