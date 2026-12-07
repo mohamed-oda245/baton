@@ -9,6 +9,16 @@ just its status.
 
 Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls, no data leaves Atlassian.
 
+![The Baton handover brief on a live clinic project](docs/screenshots/brief-english.png)
+
+The same brief in Arabic, right to left:
+
+![The Baton handover brief in Arabic](docs/screenshots/brief-arabic.png)
+
+The Rovo agent answering a real question from the same data:
+
+![Baton handover assistant in Rovo](docs/screenshots/rovo-agent.png)
+
 ## What it does
 
 - **Builds a handover brief** for any Jira project over a shift window (8h, 12h, 24h).
