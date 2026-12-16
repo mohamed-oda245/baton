@@ -24,6 +24,9 @@ const HEADINGS = {
     noUpdate: 'no update',
     overdue: 'overdue',
     due: 'due',
+    statusLine: 'status',
+    changedOn: 'changed',
+    commentLine: 'newest comment',
     days: 'd',
     hours: 'h',
   },
@@ -49,10 +52,64 @@ const HEADINGS = {
     noUpdate: 'بدون تحديث',
     overdue: 'متأخر',
     due: 'تسليم',
+    statusLine: 'الحالة',
+    changedOn: 'آخر تغيير',
+    commentLine: 'آخر تعليق',
     days: 'ي',
     hours: 'س',
   },
 };
+
+
+// Words that mean a ticket is not actually finished, and words that mean it is.
+// Token matching, not substring, so "unblocked" is not read as "blocked".
+const BLOCKER_WORDS = ['blocked', 'blocker', 'blocking', 'stuck', 'cannot', 'waiting', 'pending', 'failing'];
+const SHIPPED_WORDS = ['shipped', 'deployed', 'released', 'merged', 'fixed', 'done', 'resolved', 'completed', 'live'];
+const BLOCKER_WORDS_AR = ['معلق', 'معلّق', 'متوقف', 'واقف', 'بانتظار', 'مستني', 'مستنية'];
+const SHIPPED_WORDS_AR = ['تم', 'خلص', 'اتصلح', 'اتنشر', 'انتهى', 'اكتمل', 'اتعمل'];
+
+function wordsIn(text) {
+  return new Set(String(text || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+}
+
+function matches(text, tokens, words) {
+  return words.some((word) => (word.includes(' ') ? text.includes(word) : tokens.has(word)));
+}
+
+// The rule the brief stands on: if the status and the newest comment disagree, the
+// reader sees both lines with their dates instead of a summary that hides one of them.
+// The comment only counts when it is newer than the last status change.
+export function detectDisagreement(record) {
+  const comment = record && record.newestComment;
+  if (!comment || !comment.text) return null;
+  const commentAt = comment.created ? Date.parse(comment.created) : NaN;
+  const statusAt = record.statusChangedAt ? Date.parse(record.statusChangedAt) : NaN;
+  if (Number.isFinite(commentAt) && Number.isFinite(statusAt) && commentAt <= statusAt) return null;
+  const text = String(comment.text).toLowerCase();
+  const tokens = wordsIn(text);
+  const blocker = matches(text, tokens, BLOCKER_WORDS) || matches(text, tokens, BLOCKER_WORDS_AR);
+  const shipped = matches(text, tokens, SHIPPED_WORDS) || matches(text, tokens, SHIPPED_WORDS_AR);
+  if (record.statusCategory === 'done' && blocker && !shipped) return { kind: 'doneButBlocked' };
+  if (record.statusCategory === 'indeterminate' && shipped && !blocker) return { kind: 'openButShipped' };
+  return null;
+}
+
+function shortDate(iso) {
+  return iso ? String(iso).slice(0, 10) : '';
+}
+
+function disagreementLines(issue, t) {
+  const found = detectDisagreement(issue);
+  if (!found) return [];
+  const comment = issue.newestComment;
+  const said = String(comment.text).replace(/\s+/g, ' ').trim().slice(0, 160);
+  const who = comment.author ? `, ${comment.author}` : '';
+  const changed = issue.statusChangedAt ? ` (${t.changedOn} ${shortDate(issue.statusChangedAt)})` : '';
+  return [
+    `    ${t.statusLine}: ${issue.status}${changed}`,
+    `    ${t.commentLine} ${shortDate(comment.created)}${who}: "${said}"`,
+  ];
+}
 
 function oneLine(issue, t) {
   const assignee = issue.assignee ? issue.assignee.name : t.unassigned;
@@ -87,7 +144,12 @@ export function renderBriefText({ projectKey, projectName, config, buckets, delt
   const section = (label, items) => {
     lines.push(`${label} (${items.length})`);
     if (!items.length) lines.push(`  ${t.none}`);
-    else items.forEach((issue) => lines.push(oneLine(issue, t)));
+    else {
+      items.forEach((issue) => {
+        lines.push(oneLine(issue, t));
+        for (const extra of disagreementLines(issue, t)) lines.push(extra);
+      });
+    }
     lines.push('');
   };
 
