@@ -13,7 +13,7 @@ Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls,
 
 **Install on your Jira site:** `forge install --site your-site.atlassian.net --product Jira` (Forge app, source in this repo. Codegeist submission and setup notes: https://devpost.com/software/baton-1yuefs)
 
-**Tests:** 20 unit tests over the classification, delta and brief logic, run with `npm test`
+**Tests:** 27 unit tests over the classification, delta, disagreement and brief logic, run with `npm test`
 
 ![The Baton handover brief on a live clinic project](docs/screenshots/brief-english.png)
 
@@ -35,6 +35,12 @@ The Rovo agent answering a real question from the same data:
 - **Sorts open work into four buckets** with a transparent score: at risk, needs action now, waiting on
   someone, in progress. Every issue carries the reasons it landed where it did.
 - **Shows the delta** since the previous handover: new work, status changes, reassignments, and what closed.
+- **Shows both lines when the status and the newest comment disagree.** A ticket marked done
+  whose newest comment says it is blocked, or one in progress whose newest comment says it
+  shipped, gets its status with the date it changed and the newest comment with its date and
+  author, so the reader sees the contradiction instead of a summary that hides it. The check is
+  word based, with English and Arabic word lists, and it only fires when the comment is newer
+  than the last status change. It is not a model, and it reads the comment for nothing else.
 - **Records handover notes** on an issue, in Forge storage, with an option to also post them as a Jira comment.
 - **Renders right-to-left Arabic** across the whole interface, and generates the brief text in Arabic too.
 - **Exposes the same logic to AI** through a Rovo MCP server (`rovo:mcp`) and a Rovo agent (`rovo:agent`),
