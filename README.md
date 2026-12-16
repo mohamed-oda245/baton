@@ -41,6 +41,8 @@ The Rovo agent answering a real question from the same data:
   author, so the reader sees the contradiction instead of a summary that hides it. The check is
   word based, with English and Arabic word lists, and it only fires when the comment is newer
   than the last status change. It is not a model, and it reads the comment for nothing else.
+  The lines appear in the brief text (the copy button, the Rovo agent and the MCP tools); the issue
+  list on the page itself does not show them yet.
 - **Records handover notes** on an issue, in Forge storage, with an option to also post them as a Jira comment.
 - **Renders right-to-left Arabic** across the whole interface, and generates the brief text in Arabic too.
 - **Exposes the same logic to AI** through a Rovo MCP server (`rovo:mcp`) and a Rovo agent (`rovo:agent`),
@@ -79,7 +81,7 @@ progress. Waiting statuses and labels are configurable per project.
 ```bash
 npm install                      # backend deps
 cd static/ui && npm install      # frontend deps
-npm test                         # 20 unit tests over the classification, delta and brief logic
+npm test                         # 27 unit tests over the classification, delta, disagreement and brief logic
 cd static/ui && npm run build     # builds both Custom UI entry points into static/ui/build
 forge deploy -e development
 forge install --site your-site.atlassian.net --product Jira
