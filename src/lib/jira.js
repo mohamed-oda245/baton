@@ -105,6 +105,35 @@ export async function addComment(key, text) {
   return res.json();
 }
 
+
+// Jira v3 returns comment bodies as Atlassian Document Format. Flatten to text.
+function adfToText(node) {
+  if (!node) return '';
+  if (typeof node === 'string') return node;
+  if (Array.isArray(node)) return node.map(adfToText).join(' ');
+  const own = node.text ? String(node.text) : '';
+  const children = Array.isArray(node.content) ? node.content.map(adfToText).join(' ') : '';
+  return `${own} ${children}`.trim();
+}
+
+// The newest comment on an issue, or null. A failure here must never break a brief.
+export async function getLatestComment(key) {
+  const issueKey = assertIssueKey(key);
+  const res = await api.asUser().requestJira(
+    route`/rest/api/3/issue/${issueKey}/comment?maxResults=1&orderBy=-created`,
+    { headers: { Accept: 'application/json' } }
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  const comment = (data.comments || [])[0];
+  if (!comment) return null;
+  return {
+    text: adfToText(comment.body).replace(/\s+/g, ' ').trim(),
+    author: (comment.author && comment.author.displayName) || null,
+    created: comment.created || null,
+  };
+}
+
 export async function whoAmI() {
   const res = await api.asUser().requestJira(route`/rest/api/3/myself`, { headers: { Accept: 'application/json' } });
   if (!res.ok) return null;
