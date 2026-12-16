@@ -1,10 +1,13 @@
 import { normalizeIssue, bucketize, normalizeConfig, summarize } from './classify.js';
 import { computeDelta, snapshotOf, deltaTotals } from './delta.js';
 import { renderBriefText } from './brief.js';
-import { searchIssues, listProjects, getProject, getIssue, addComment, whoAmI, assertProjectKey, assertIssueKey } from './jira.js';
+import { searchIssues, listProjects, getProject, getIssue, getLatestComment, addComment, whoAmI, assertProjectKey, assertIssueKey } from './jira.js';
 import * as store from './store.js';
 
-const FIELDS = ['summary', 'status', 'assignee', 'priority', 'duedate', 'created', 'updated', 'labels', 'issuetype', 'reporter'];
+const FIELDS = ['summary', 'status', 'assignee', 'priority', 'duedate', 'created', 'updated', 'statuscategorychangedate', 'labels', 'issuetype', 'reporter'];
+
+// How many issues get a comment read per brief. Each read is one Jira call.
+const COMMENT_READ_LIMIT = 60;
 
 export async function loadConfig(projectKey) {
   const saved = await store.getConfig(projectKey);
@@ -34,7 +37,30 @@ export async function buildBriefFor({ projectKey, shiftHours, persist = true }) 
     getProject(key),
   ]);
 
-  const records = [...openIssues, ...doneIssues].map((issue) => normalizeIssue(issue, nowIso));
+  const records = [...openIssues, ...doneIssues].map((issue) => {
+    const record = normalizeIssue(issue, nowIso);
+    const fields = (issue && issue.fields) || {};
+    record.statusChangedAt = fields.statuscategorychangedate || fields.updated || null;
+    return record;
+  });
+
+  // Read the newest comment on each issue, in small batches, so the brief can show
+  // both lines when the status and the newest comment disagree. A failed read is null.
+  const toRead = records.slice(0, COMMENT_READ_LIMIT);
+  for (let i = 0; i < toRead.length; i += 10) {
+    const batch = toRead.slice(i, i + 10);
+    const found = await Promise.all(batch.map(async (record) => {
+      try {
+        return [record.key, await getLatestComment(record.key)];
+      } catch (error) {
+        return [record.key, null];
+      }
+    }));
+    for (const [issueKey, comment] of found) {
+      const record = toRead.find((r) => r.key === issueKey);
+      if (record) record.newestComment = comment;
+    }
+  }
   const buckets = bucketize(records, config);
   const previous = await store.getSnapshot(key);
   const delta = computeDelta(previous, records, nowIso);
