@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Baton - shift handover briefs for Jira",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "build:ui": "cd static/ui && npm run build"
   },
   "dependencies": {
