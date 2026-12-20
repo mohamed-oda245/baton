@@ -1,5 +1,7 @@
 # Baton
 
+[![tests](https://github.com/mohamed-oda245/baton/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamed-oda245/baton/actions/workflows/tests.yml)
+
 Shift handover briefs for Jira, in English and Arabic.
 
 Baton turns a Jira project into the handover a shift-based team actually needs: what needs action now,
@@ -13,7 +15,7 @@ Built for Atlassian Codegeist 2026 on Forge. No external services, no LLM calls,
 
 **Install on your Jira site:** `forge install --site your-site.atlassian.net --product Jira` (Forge app, source in this repo. Codegeist submission and setup notes: https://devpost.com/software/baton-1yuefs)
 
-**Tests:** 27 unit tests over the classification, delta, disagreement and brief logic, run with `npm test`
+**Tests:** 27 unit tests over the classification, delta, disagreement and brief logic, run with `npm test` and on every push by the workflow in `.github/workflows/tests.yml`
 
 ![The Baton handover brief on a live clinic project](docs/screenshots/brief-english.png)
 
