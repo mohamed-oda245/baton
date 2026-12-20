@@ -2,7 +2,7 @@
 
 export const DEFAULT_CONFIG = {
   shiftHours: 8,
-  staleHours: 48,
+  staleHours: 4,  // deliberate break for the CI red check
   waitingStatuses: [
     'Waiting for support',
     'Waiting for customer',
